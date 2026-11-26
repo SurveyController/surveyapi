@@ -1,0 +1,258 @@
+openapi: 3.0.3
+info:
+  title: 问卷星 API
+  description: 问卷星问卷服务平台接口定义
+  version: 1.0.0
+  contact:
+    name: Survey Controller
+servers:
+  - url: https://v.wjx.cn
+    description: 生产环境
+  - url: https://ks.wjx.com
+    description: 企业版环境
+
+paths:
+  /vm/{shortid}.aspx:
+    get:
+      summary: 获取问卷页面
+      description: 获取问卷的 HTML 页面，包含题目信息和必要的脚本
+      operationId: getSurveyPage
+      parameters:
+        - name: shortid
+          in: path
+          required: true
+          schema:
+            type: string
+            example: ei3sVrE
+          description: 问卷短编号
+      responses:
+        '200':
+          description: 成功获取问卷页面
+          content:
+            text/html:
+              schema:
+                type: string
+              example: '<html>...</html>'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: 包含问卷会话 Cookie
+        '404':
+          description: 问卷不存在
+        '403':
+          description: 问卷已停止或未开放
+
+  /joinnew/setmenuselnew.aspx:
+    get:
+      summary: 设置菜单选择
+      description: 设置问卷的菜单选择状态，用于多题协联处理
+      operationId: setMenuSelection
+      parameters:
+        - name: activityid
+          in: query
+          required: true
+          schema:
+            type: string
+            example: '366296538'
+          description: 活动/问卷 ID
+        - name: ct
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 5
+          description: 类型码
+        - name: pos
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 12
+          description: 位置参数
+      responses:
+        '200':
+          description: 成功设置菜单选择
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /joinnew/processjq.ashx:
+    post:
+      summary: 提交问卷响应
+      description: 提交用户的问卷答案
+      operationId: submitSurvey
+      parameters:
+        - name: shortid
+          in: query
+          required: true
+          schema:
+            type: string
+            example: ei3sVrE
+          description: 问卷短编号
+        - name: starttime
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+            example: '2026/11/26 23:51:36'
+          description: 答题开始时间
+        - name: cst
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 1795708296000
+          description: 客户端时间戳（毫秒）
+        - name: source
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: ['直链访问', '微信', '手机访问']
+            example: '直链访问'
+          description: 访问来源
+        - name: submittype
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 1
+          description: 提交类型
+        - name: ktimes
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 83
+          description: 答题耗时（秒）
+        - name: rn
+          in: query
+          schema:
+            type: number
+            example: 2026155724.5731237
+          description: 随机数
+        - name: jcn
+          in: query
+          schema:
+            type: string
+            example: ei3sVrE
+          description: 问卷短编号冗余
+        - name: nw
+          in: query
+          schema:
+            type: integer
+            example: 1
+          description: 网络类型
+        - name: jwt
+          in: query
+          schema:
+            type: integer
+            example: 4
+          description: JWT 标志
+        - name: jpm
+          in: query
+          schema:
+            type: integer
+            example: 62
+          description: 性能指标
+        - name: capt
+          in: query
+          schema:
+            type: integer
+            example: 2
+          description: 验证码标志
+        - name: t
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 1795708379935
+          description: 时间戳（毫秒）
+        - name: jqnonce
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: 80e19362-bfe6-4524-b530-3c3cdc4ea224
+          description: 随机数 UUID
+        - name: jqsign
+          in: query
+          required: true
+          schema:
+            type: string
+            example: ';3f2:051.aef5.7617.a603.0`0`g`7fb117'
+          description: 签名，由 jqnonce 和 ktimes 计算
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - submitdata
+                - sceneId
+              properties:
+                submitdata:
+                  type: string
+                  example: '1$2}2$-3,-3,-3,-3,-3}3$-3}4$('
+                  description: URL 编码的答案数据，格式为 question_num$answer}...
+                sceneId:
+                  type: string
+                  example: q0hcfsca
+                  description: 场景 ID，标识问卷环境
+      responses:
+        '200':
+          description: 成功提交问卷
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: 'success'
+        '400':
+          description: 提交参数错误
+        '403':
+          description: 触发风控或验证码校验
+
+components:
+  schemas:
+    SubmitData:
+      type: object
+      description: 问卷答案数据，URL 编码格式
+      example:
+        question_1: '2'
+        question_2: '-3,-3,-3,-3,-3'
+        question_3: '-3'
+        question_4: '(跳过)'
+        question_12: '华南地区-湖南省-株洲市-芦淞区'
+
+    SurveyQuestion:
+      type: object
+      properties:
+        num:
+          type: integer
+          description: 题号
+          example: 1
+        type_code:
+          type: string
+          description: 题型码，2为选择题，3为矩阵等
+          example: '2'
+        title:
+          type: string
+          description: 题目标题
+          example: 这是一个单选题
+        options:
+          type: integer
+          description: 选项数量
+          example: 3
+        required:
+          type: boolean
+          description: 是否必答
+          example: true
+
+tags:
+  - name: Survey
+    description: 问卷相关接口

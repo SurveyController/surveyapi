@@ -1,0 +1,941 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Credamo 见数 API",
+    "description": "Credamo 见数上游 HTTP 接口",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://www.credamo.com"
+    }
+  ],
+  "paths": {
+    "/v1/survey/noauth/detail/get/{shortUrl}": {
+      "get": {
+        "summary": "获取问卷详情",
+        "description": "获取免登录问卷详情及题目结构",
+        "operationId": "getSurveyDetail",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/path_shortUrl"
+          },
+          {
+            "$ref": "#/components/parameters/header_Accept_Language"
+          },
+          {
+            "$ref": "#/components/parameters/header_User_Agent"
+          },
+          {
+            "$ref": "#/components/parameters/header_Referer"
+          },
+          {
+            "$ref": "#/components/parameters/header_unionId"
+          },
+          {
+            "$ref": "#/components/parameters/header_nonce"
+          },
+          {
+            "$ref": "#/components/parameters/header_timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/header_signature"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON 响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyDetailResponse"
+                },
+                "examples": {
+                  "example": {
+                    "summary": "获取问卷详情",
+                    "value": {
+                      "success": true,
+                      "data": {
+                        "surveyTitle": "Credamo 标题",
+                        "questions": [
+                          {
+                            "qstId": 101,
+                            "questionId": "q1",
+                            "qstNo": "Q1",
+                            "qstTitle": "正式题目",
+                            "questionType": 2,
+                            "selector": 1,
+                            "choices": [
+                              {
+                                "choiceId": 11,
+                                "display": "A"
+                              },
+                              {
+                                "choiceId": 12,
+                                "display": "其他"
+                              }
+                            ]
+                          },
+                          {
+                            "qstId": 102,
+                            "questionId": "q2",
+                            "qstNo": "Q2",
+                            "qstTitle": "多选题",
+                            "questionType": 2,
+                            "selector": 2,
+                            "choices": [
+                              {
+                                "choiceId": 21,
+                                "display": "A"
+                              },
+                              {
+                                "choiceId": 22,
+                                "display": "其他"
+                              }
+                            ]
+                          },
+                          {
+                            "qstId": 106,
+                            "questionId": "q6",
+                            "qstNo": "Q6",
+                            "qstTitle": "矩阵题",
+                            "questionType": 4,
+                            "choices": [
+                              {
+                                "choiceId": 61,
+                                "display": "行 1"
+                              },
+                              {
+                                "choiceId": 62,
+                                "display": "行 2"
+                              }
+                            ],
+                            "answers": [
+                              {
+                                "answerId": 71,
+                                "display": "满意"
+                              },
+                              {
+                                "answerId": 72,
+                                "display": "不满意"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/survey/answer/noauth/init/{shortUrl}": {
+      "get": {
+        "summary": "初始化答卷",
+        "description": "初始化免登录答卷并获取保存所需的令牌",
+        "operationId": "initAnswer",
+        "parameters": [
+          {
+            "name": "shortUrl",
+            "in": "path",
+            "description": "免登录问卷短码，短链接末尾的下划线换成 ano",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "demoano"
+          },
+          {
+            "$ref": "#/components/parameters/query_timeCode"
+          },
+          {
+            "$ref": "#/components/parameters/query_accountCode"
+          },
+          {
+            "$ref": "#/components/parameters/query_resolution"
+          },
+          {
+            "$ref": "#/components/parameters/header_Accept_Language"
+          },
+          {
+            "$ref": "#/components/parameters/header_User_Agent"
+          },
+          {
+            "$ref": "#/components/parameters/header_Referer"
+          },
+          {
+            "$ref": "#/components/parameters/header_unionId"
+          },
+          {
+            "$ref": "#/components/parameters/header_nonce"
+          },
+          {
+            "$ref": "#/components/parameters/header_timestamp"
+          },
+          {
+            "name": "signature",
+            "in": "header",
+            "description": "初始化请求的签名头",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON 响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitAnswerResponse"
+                },
+                "examples": {
+                  "example": {
+                    "summary": "初始化答卷",
+                    "value": {
+                      "success": true,
+                      "data": {
+                        "answerToken": "abc%2Bdef%2Fghi%3D",
+                        "timestamp": 1710000000000
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/survey/answer/noauth/save": {
+      "post": {
+        "summary": "保存答卷",
+        "description": "使用本次初始化返回的令牌保存答卷",
+        "operationId": "saveAnswer",
+        "parameters": [
+          {
+            "name": "timeCode",
+            "in": "query",
+            "description": "初始化请求中的 `timeCode`",
+            "schema": {
+              "type": "string"
+            },
+            "example": "a41d011c264c49ef9c8bb2d8eeb030f9"
+          },
+          {
+            "$ref": "#/components/parameters/query_answerToken"
+          },
+          {
+            "$ref": "#/components/parameters/header_Accept_Language"
+          },
+          {
+            "$ref": "#/components/parameters/header_User_Agent"
+          },
+          {
+            "$ref": "#/components/parameters/header_Referer"
+          },
+          {
+            "$ref": "#/components/parameters/header_unionId"
+          },
+          {
+            "$ref": "#/components/parameters/header_nonce"
+          },
+          {
+            "$ref": "#/components/parameters/header_timestamp"
+          },
+          {
+            "name": "signature",
+            "in": "header",
+            "description": "与当前保存请求及本次初始化返回的 `answerToken` 对应",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/header_Origin"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON 响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveAnswerResponse"
+                },
+                "examples": {
+                  "example": {
+                    "summary": "保存答卷",
+                    "value": {
+                      "success": true,
+                      "data": {
+                        "answerId": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAnswerRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "单选答卷",
+                  "value": {
+                    "answerStartTime": 1710000000000,
+                    "answerEndTime": 1710000070000,
+                    "status": 1,
+                    "shortUrl": "demoano",
+                    "resolution": "1920px*1080px",
+                    "sourceDetail": 1,
+                    "answerQstList": [
+                      {
+                        "qstId": 101,
+                        "answerTime": 70000,
+                        "answerContent": "",
+                        "answerQstChoice": {
+                          "choiceId": 11,
+                          "choiceContent": ""
+                        }
+                      }
+                    ]
+                  }
+                },
+                "choiceFillAndMatrix": {
+                  "summary": "单选附填、多选附填与矩阵",
+                  "value": {
+                    "answerStartTime": 1710000000000,
+                    "answerEndTime": 1710000070000,
+                    "status": 1,
+                    "shortUrl": "demoano",
+                    "resolution": "1920px*1080px",
+                    "sourceDetail": 1,
+                    "answerQstList": [
+                      {
+                        "qstId": 101,
+                        "answerTime": 20000,
+                        "answerContent": "",
+                        "answerQstChoice": {
+                          "choiceId": 12,
+                          "choiceContent": "补充"
+                        }
+                      },
+                      {
+                        "qstId": 102,
+                        "answerTime": 20000,
+                        "answerContent": "",
+                        "answerQstChoiceList": [
+                          {
+                            "choiceId": 21,
+                            "choiceContent": ""
+                          },
+                          {
+                            "choiceId": 22,
+                            "choiceContent": "其他"
+                          }
+                        ]
+                      },
+                      {
+                        "qstId": 106,
+                        "answerTime": 30000,
+                        "answerContent": "",
+                        "answerQstChoiceList": [
+                          {
+                            "choiceId": 61,
+                            "choiceAnswerList": [
+                              {
+                                "answerId": 71
+                              }
+                            ]
+                          },
+                          {
+                            "choiceId": 62,
+                            "choiceAnswerList": [
+                              {
+                                "answerId": 72
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SurveyDetailResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SurveyDetail"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "false 表示失败"
+              },
+              "message": {
+                "type": "string",
+                "description": "失败说明"
+              },
+              "msg": {
+                "type": "string",
+                "description": "失败说明"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SurveyDetail"
+              }
+            }
+          }
+        ]
+      },
+      "SurveyDetail": {
+        "type": "object",
+        "properties": {
+          "surveyTitle": {
+            "type": "string",
+            "description": "问卷标题"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyQuestion"
+            }
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "blockElements": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SurveyBlockElement"
+                  }
+                },
+                "elements": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SurveyBlockElement"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SurveyQuestion": {
+        "type": "object",
+        "properties": {
+          "qstId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "提交答卷时使用的题目 ID"
+          },
+          "questionId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "题目标识"
+          },
+          "qstNo": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "题号"
+          },
+          "qstTitle": {
+            "type": "string",
+            "description": "题干"
+          },
+          "questionType": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "题型，例如 `2` 为选择题，`4` 为矩阵题"
+          },
+          "selector": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "选择方式，例如 `1` 为单选，`2` 为多选"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "choiceId": {
+                  "oneOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "标识"
+                },
+                "display": {
+                  "type": "string",
+                  "description": "显示文本"
+                }
+              }
+            },
+            "description": "选项或矩阵行，包含 `choiceId` 和 `display`"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "answerId": {
+                  "oneOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "标识"
+                },
+                "display": {
+                  "type": "string",
+                  "description": "显示文本"
+                }
+              }
+            },
+            "description": "矩阵列，包含 `answerId` 和 `display`"
+          }
+        }
+      },
+      "SurveyBlockElement": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SurveyQuestion"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "question": {
+                "$ref": "#/components/schemas/SurveyQuestion"
+              },
+              "qst": {
+                "$ref": "#/components/schemas/SurveyQuestion"
+              },
+              "surveyQuestion": {
+                "$ref": "#/components/schemas/SurveyQuestion"
+              }
+            }
+          }
+        ]
+      },
+      "InitAnswerResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AnswerInit"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "false 表示失败"
+              },
+              "message": {
+                "type": "string",
+                "description": "失败说明"
+              },
+              "msg": {
+                "type": "string",
+                "description": "失败说明"
+              },
+              "data": {
+                "$ref": "#/components/schemas/AnswerInit"
+              }
+            }
+          }
+        ]
+      },
+      "AnswerInit": {
+        "type": "object",
+        "properties": {
+          "answerToken": {
+            "type": "string",
+            "description": "保存答卷时使用的令牌"
+          },
+          "timestamp": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "初始化响应中的 Unix 毫秒时间戳"
+          }
+        }
+      },
+      "SaveAnswerRequest": {
+        "type": "object",
+        "properties": {
+          "shortUrl": {
+            "type": "string",
+            "description": "免登录问卷短码"
+          },
+          "answerStartTime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "作答开始日期及时间，Unix 毫秒时间戳"
+          },
+          "answerEndTime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "作答结束日期及时间，Unix 毫秒时间戳，与 `answerStartTime` 的差为总作答时长"
+          },
+          "status": {
+            "type": "integer",
+            "description": "提交状态，固定为 1"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "分辨率"
+          },
+          "sourceDetail": {
+            "type": "integer",
+            "description": "答卷来源，示例值为 `1`"
+          },
+          "answerQstList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerQuestion"
+            },
+            "description": "题目答案列表"
+          }
+        }
+      },
+      "AnswerQuestion": {
+        "type": "object",
+        "properties": {
+          "qstId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "答卷题目 ID"
+          },
+          "answerTime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "该题作答时长，单位为整数毫秒"
+          },
+          "answerContent": {
+            "type": "string",
+            "description": "填空内容"
+          },
+          "questionType": {
+            "type": "integer",
+            "description": "部分选择题附带的题型"
+          },
+          "subSelector": {
+            "type": "integer",
+            "description": "部分选择题附带的子类型"
+          },
+          "answerQstChoice": {
+            "type": "object",
+            "description": "单选或量表答案，每项含 choiceId 和 choiceContent",
+            "properties": {
+              "choiceId": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "选项 ID"
+              },
+              "choiceContent": {
+                "type": "string",
+                "description": "选项附填文本"
+              }
+            }
+          },
+          "answerQstChoiceList": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "choiceId": {
+                  "oneOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "选项或矩阵行 ID"
+                },
+                "choiceContent": {
+                  "type": "string",
+                  "description": "多选项附填文本"
+                },
+                "choiceAnswerList": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "answerId": {
+                        "oneOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ],
+                        "description": "标识"
+                      }
+                    }
+                  },
+                  "description": "当前矩阵行选中的列"
+                }
+              }
+            },
+            "description": "多选答案或矩阵行答案"
+          },
+          "answerChoiceContent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "choiceId": {
+                  "oneOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "排序选项 ID"
+                },
+                "choiceContent": {
+                  "type": "integer",
+                  "description": "从 1 开始的名次"
+                }
+              }
+            },
+            "description": "排序结果"
+          }
+        }
+      },
+      "SaveAnswerResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SavedAnswer"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "false 表示失败"
+              },
+              "message": {
+                "type": "string",
+                "description": "失败说明"
+              },
+              "msg": {
+                "type": "string",
+                "description": "失败说明"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SavedAnswer"
+              }
+            }
+          }
+        ]
+      },
+      "SavedAnswer": {
+        "type": "object",
+        "properties": {
+          "answerId": {
+            "type": "integer",
+            "description": "保存响应中的答卷 ID，见下方示例"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "path_shortUrl": {
+        "name": "shortUrl",
+        "in": "path",
+        "description": "免登录问卷短码，链接末尾为下划线时换成 `ano`",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "example": "demoano"
+      },
+      "header_Accept_Language": {
+        "name": "Accept-Language",
+        "in": "header",
+        "description": "首选语言",
+        "schema": {
+          "type": "string"
+        },
+        "example": "zh-CN,zh;q=0.9"
+      },
+      "header_User_Agent": {
+        "name": "User-Agent",
+        "in": "header",
+        "description": "浏览器 User-Agent 字符串",
+        "schema": {
+          "type": "string"
+        },
+        "example": "Mozilla/5.0"
+      },
+      "header_Referer": {
+        "name": "Referer",
+        "in": "header",
+        "description": "答题页地址",
+        "schema": {
+          "type": "string"
+        },
+        "example": "https://www.credamo.com/answer.html#/s/demoano"
+      },
+      "header_unionId": {
+        "name": "unionId",
+        "in": "header",
+        "description": "请求中的客户端标识",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "header_nonce": {
+        "name": "nonce",
+        "in": "header",
+        "description": "请求随机串",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "header_timestamp": {
+        "name": "timestamp",
+        "in": "header",
+        "description": "本次 HTTP 请求的 Unix 毫秒时间戳",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "header_signature": {
+        "name": "signature",
+        "in": "header",
+        "description": "详情请求的签名头",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "query_timeCode": {
+        "name": "timeCode",
+        "in": "query",
+        "description": "本次答卷初始化和保存共用的标识",
+        "schema": {
+          "type": "string"
+        },
+        "example": "a41d011c264c49ef9c8bb2d8eeb030f9"
+      },
+      "query_accountCode": {
+        "name": "accountCode",
+        "in": "query",
+        "description": "固定为 CDM",
+        "schema": {
+          "type": "string"
+        },
+        "example": "CDM"
+      },
+      "query_resolution": {
+        "name": "resolution",
+        "in": "query",
+        "description": "分辨率，例如 1920px*1080px",
+        "schema": {
+          "type": "string"
+        },
+        "example": "1920px*1080px"
+      },
+      "query_answerToken": {
+        "name": "answerToken",
+        "in": "query",
+        "description": "初始化返回的令牌，保留原有百分号编码",
+        "schema": {
+          "type": "string"
+        },
+        "example": "abc%2Bdef%2Fghi%3D"
+      },
+      "header_Origin": {
+        "name": "Origin",
+        "in": "header",
+        "description": "问卷站点源",
+        "schema": {
+          "type": "string"
+        },
+        "example": "https://www.credamo.com"
+      }
+    }
+  }
+}
