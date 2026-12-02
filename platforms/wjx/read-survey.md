@@ -49,6 +49,18 @@ Connection: keep-alive
 }
 ```
 
+### 样卷的题型与逻辑属性
+
+| HTML 属性 | 含义 |
+| --- | --- |
+| `topic="2" relation="1,1"` | 第 1 题选择选项 1 时显示第 2 题，题号取 `topic`，选项值从 1 开始 |
+| `hasjump="1"` 和选项上的 `jumpto="1"` | 选择该选项后跳至提交，后续题按题型写入跳过值 |
+| `type="9" gapfill="1"` | 多项填空，样卷用三个 `input` 保存答案，各有一个可编辑的 `.textCont` |
+| `type="2"` | 简答题，使用单个 `textarea` |
+| `type="1"` 和 `input[verify="姓名"]` | 姓名题，使用单个文本输入，中文页面校验 2 到 15 个汉字或间隔号 |
+
+见[样卷的 HTML 和本地提交载荷](payloads.md#题目关联与跳至提交样例)
+
 ### curl 示例
 
 ```bash
@@ -147,7 +159,7 @@ curl -v \
 
 | 字段名 | 类型 | 说明 |
 | --- | --- | --- |
-| `submitdata` | string | URL 编码的答案数据，格式为 num$answer}num$answer}...|
+| `submitdata` | string | 表单编码的答案串，格式为 `num$answer}num$answer}...`，跳至提交时仍包含后续题的跳过值 |
 | `sceneId` | string | 场景 ID，从问卷页面提取 |
 
 ```http
@@ -166,11 +178,7 @@ submitdata=1%242%7D2%24-3%2C-3%2C-3%2C-3%2C-3%7D3%24-3%7D4%24%28%E8%B7%B3%E8%BF%
 
 答案数据格式为 `num$answer}num$answer}...`，使用 URL 编码后作为 POST 请求体的一部分
 
-**例**：
-- 单选题 1，选项 2：`1$2`
-- 多选题 2，选项 1,2,3,4,5 全跳过：`2$-3,-3,-3,-3,-3`
-- 矩阵题 6，行 1 选列 1，行 2 选列 2：`6$1!1,2!2`
-- 填空题 12：`12$华南地区-湖南省-株洲市-芦淞区`
+题型对应的答案和跳过值见 [`submitdata` 编码](submit-response.md#submitdata-编码)
 
 ### 响应
 

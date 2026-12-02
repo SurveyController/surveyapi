@@ -167,6 +167,15 @@ Content-Type: application/json
             "text": "行 2"
           }
         ]
+      },
+      {
+        "id": "q3",
+        "page_id": "p1",
+        "page": 1,
+        "type": "chained_selects",
+        "title": "联动题",
+        "levels": ["一级", "二级"],
+        "groups": [["l1", "甲", [["l11", "一"]]], ["l2", "乙", [["l21", "二"]]]]
       }
     ]
   }
@@ -264,15 +273,10 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
             "blanks": [
               {
                 "id": "fillblank-1",
-                "text": "补充信息"
+                "value": "补充信息"
               }
             ],
             "options": [
-              {
-                "id": "o1",
-                "text": "A",
-                "checked": 0
-              },
               {
                 "id": "o2",
                 "text": "其他 {fillblank-1}",
@@ -281,15 +285,16 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
             ]
           },
           {
-            "id": "q2_r1_o2",
+            "id": "q2",
             "type": "matrix_radio",
-            "answer": "on"
+            "groups": [
+              {"id": "r1", "options": [{"id": "o2", "text": "不满意", "checked": 1}]},
+              {"id": "r2", "options": [{"id": "o1", "text": "满意", "checked": 1}]}
+            ]
           },
-          {
-            "id": "q2_r2_o1",
-            "type": "matrix_radio",
-            "answer": "on"
-          }
+          {"id": "q3", "type": "chained_selects", "id_list": ["l2", "l21"], "text_list": ["乙", "二"]},
+          {"id": "q4", "type": "nps", "text": "0"},
+          {"id": "q5", "type": "matrix_star", "groups": [{"id": "r1", "text": "5"}]}
         ]
       }
     ]

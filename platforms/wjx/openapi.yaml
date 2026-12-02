@@ -15,7 +15,8 @@ paths:
   /vm/{shortid}.aspx:
     get:
       summary: 获取问卷页面
-      description: 获取问卷的 HTML 页面，包含题目信息和必要的脚本
+      description: >-
+        获取问卷的 HTML 页面，包含题目信息和必要的脚本。题号由 topic 标记，relation 声明关联条件，选项上的 jumpto="1" 表示跳至提交
       operationId: getSurveyPage
       parameters:
         - name: shortid
@@ -32,7 +33,6 @@ paths:
             text/html:
               schema:
                 type: string
-              example: '<html>...</html>'
           headers:
             Set-Cookie:
               schema:
@@ -98,7 +98,7 @@ paths:
             type: string
             format: date-time
             example: '2026/11/26 23:51:36'
-          description: 答题开始时间
+          description: 答题开始时间，格式 YYYY/MM/DD HH:MM:SS
         - name: cst
           in: query
           required: true
@@ -198,8 +198,9 @@ paths:
               properties:
                 submitdata:
                   type: string
-                  example: '1$2}2$-3,-3,-3,-3,-3}3$-3}4$('
-                  description: URL 编码的答案数据，格式为 question_num$answer}...
+                  example: '1$1^示例}2$2}3$-3,-3,-3,-3,-3}4$-3}5$(跳过)}6$-3}7$1!-3,2!-3}8$-3}9$-3}10$-3}11$-3}12$}13$(跳过)}14$(跳过)^(跳过)^(跳过)}15$(跳过)}16$(跳过)'
+                  description: >-
+                    表单中的答案串，题号与答案以 $ 分隔，题目项以 } 分隔。关联隐藏和跳至提交后的题按题型写入跳过值。多项填空按输入顺序以 ^ 分隔答案或跳过值，无输入占位保留空值
                 sceneId:
                   type: string
                   example: q0hcfsca
@@ -219,16 +220,6 @@ paths:
 
 components:
   schemas:
-    SubmitData:
-      type: object
-      description: 问卷答案数据，URL 编码格式
-      example:
-        question_1: '2'
-        question_2: '-3,-3,-3,-3,-3'
-        question_3: '-3'
-        question_4: '(跳过)'
-        question_12: '华南地区-湖南省-株洲市-芦淞区'
-
     SurveyQuestion:
       type: object
       properties:
@@ -238,8 +229,8 @@ components:
           example: 1
         type_code:
           type: string
-          description: 题型码，2为选择题，3为矩阵等
-          example: '2'
+          description: 题型码，1 为单项填空，2 为简答，3 为单选，6 为矩阵，9 为多项填空
+          example: '3'
         title:
           type: string
           description: 题目标题

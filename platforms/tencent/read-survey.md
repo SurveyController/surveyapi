@@ -177,6 +177,9 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 | `data.questions[].sub_titles` | object[] | 矩阵行，每项可含 id 和 text |
 | `data.questions[].star_begin_num` | int | 评分起始值 |
 | `data.questions[].star_num` | int | 评分档数 |
+| `data.questions[].revert_sort` | bool | 是否反向显示评分档位 |
+| `data.questions[].levels` | string[] | 联动题各级标题 |
+| `data.questions[].groups` | array[] | 联动题选项树，节点形如 `[选项ID, 选项文本]` 或 `[选项ID, 选项文本, 子节点数组]` |
 | `data.questions[].min_length` | int | 多选下限 |
 | `data.questions[].max_length` | int | 多选上限 |
 | `data.questions[].goto` | string / int / object | 题目的跳转目标 |
@@ -222,6 +225,15 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
           {"id": "r1", "text": "行 1"},
           {"id": "r2", "text": "行 2"}
         ]
+      },
+      {
+        "id": "q3",
+        "page_id": "p1",
+        "page": 1,
+        "type": "chained_selects",
+        "title": "联动题",
+        "levels": ["一级", "二级"],
+        "groups": [["l1", "甲", [["l11", "一"]]], ["l2", "乙", [["l21", "二"]]]]
       }
     ]
   }

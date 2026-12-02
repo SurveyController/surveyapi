@@ -235,6 +235,39 @@
                                 "text": "行 2"
                               }
                             ]
+                          },
+                          {
+                            "id": "q3",
+                            "page_id": "p1",
+                            "page": 1,
+                            "type": "chained_selects",
+                            "title": "联动题",
+                            "levels": [
+                              "一级",
+                              "二级"
+                            ],
+                            "groups": [
+                              [
+                                "l1",
+                                "甲",
+                                [
+                                  [
+                                    "l11",
+                                    "一"
+                                  ]
+                                ]
+                              ],
+                              [
+                                "l2",
+                                "乙",
+                                [
+                                  [
+                                    "l21",
+                                    "二"
+                                  ]
+                                ]
+                              ]
+                            ]
                           }
                         ]
                       }
@@ -420,7 +453,7 @@
                   }
                 },
                 "choiceFillAndMatrix": {
-                  "summary": "单选附填与矩阵单选",
+                  "summary": "单选附填、矩阵、评分与联动题",
                   "value": {
                     "survey_id": 123,
                     "hash": "hash",
@@ -445,15 +478,10 @@
                               "blanks": [
                                 {
                                   "id": "fillblank-1",
-                                  "text": "补充信息"
+                                  "value": "补充信息"
                                 }
                               ],
                               "options": [
-                                {
-                                  "id": "o1",
-                                  "text": "A",
-                                  "checked": 0
-                                },
                                 {
                                   "id": "o2",
                                   "text": "其他 {fillblank-1}",
@@ -462,14 +490,57 @@
                               ]
                             },
                             {
-                              "id": "q2_r1_o2",
+                              "id": "q2",
                               "type": "matrix_radio",
-                              "answer": "on"
+                              "groups": [
+                                {
+                                  "id": "r1",
+                                  "options": [
+                                    {
+                                      "id": "o2",
+                                      "text": "不满意",
+                                      "checked": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "r2",
+                                  "options": [
+                                    {
+                                      "id": "o1",
+                                      "text": "满意",
+                                      "checked": 1
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
-                              "id": "q2_r2_o1",
-                              "type": "matrix_radio",
-                              "answer": "on"
+                              "id": "q3",
+                              "type": "chained_selects",
+                              "id_list": [
+                                "l2",
+                                "l21"
+                              ],
+                              "text_list": [
+                                "乙",
+                                "二"
+                              ]
+                            },
+                            {
+                              "id": "q4",
+                              "type": "nps",
+                              "text": "0"
+                            },
+                            {
+                              "id": "q5",
+                              "type": "matrix_star",
+                              "groups": [
+                                {
+                                  "id": "r1",
+                                  "text": "5"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -681,6 +752,24 @@
             "type": "integer",
             "description": "评分档数"
           },
+          "revert_sort": {
+            "type": "boolean",
+            "description": "是否反向显示评分档位"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "联动题各级标题"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChainedSelectNode"
+            },
+            "description": "联动题选项树，节点包含 ID、文本和可选的子节点数组"
+          },
           "min_length": {
             "type": "integer",
             "description": "多选下限"
@@ -733,6 +822,25 @@
             "description": "题目显示依赖标记"
           }
         }
+      },
+      "ChainedSelectNode": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 3,
+        "items": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ChainedSelectNode"
+              }
+            }
+          ]
+        },
+        "description": "按顺序存放选项 ID、选项文本及可选的子节点数组"
       },
       "SubmitAnswerRequest": {
         "type": "object",
@@ -819,7 +927,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "题目 ID 或组合答案 ID，评分和矩阵的组成见下表"
+            "description": "题目 ID，矩阵行 ID 单独放入 groups"
           },
           "type": {
             "type": "string",
@@ -827,11 +935,45 @@
           },
           "text": {
             "type": "string",
-            "description": "填空内容"
+            "description": "填空内容或评分值字符串"
           },
-          "answer": {
-            "type": "string",
-            "description": "评分值或矩阵行选中值"
+          "id_list": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "联动题从根到叶的选项 ID"
+          },
+          "text_list": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "与 id_list 顺序对应的选项文本"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "矩阵行 ID"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "矩阵量表的行分值"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SelectedOption"
+                  },
+                  "description": "矩阵单选中该行选中的选项"
+                }
+              }
+            },
+            "description": "矩阵答案，按行组织"
           },
           "blanks": {
             "type": "array",
@@ -842,7 +984,7 @@
                   "type": "string",
                   "description": "选项附填标识"
                 },
-                "text": {
+                "value": {
                   "type": "string",
                   "description": "选项附填内容"
                 }
@@ -853,23 +995,29 @@
           "options": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "选项 ID"
-                },
-                "text": {
-                  "type": "string",
-                  "description": "选项文本"
-                },
-                "checked": {
-                  "type": "integer",
-                  "description": "选项状态，0 为未选中，1 为选中"
-                }
-              }
+              "$ref": "#/components/schemas/SelectedOption"
             },
-            "description": "选择题选项，每项含 id、text 和 checked，checked 为 0 或 1"
+            "description": "选择题中已选中的选项"
+          }
+        }
+      },
+      "SelectedOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "选项 ID"
+          },
+          "text": {
+            "type": "string",
+            "description": "选项文本"
+          },
+          "checked": {
+            "type": "integer",
+            "enum": [
+              1
+            ],
+            "description": "已选中标记"
           }
         }
       },

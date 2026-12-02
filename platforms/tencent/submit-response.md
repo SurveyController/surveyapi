@@ -55,12 +55,14 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 | `answer_survey.pages` | object[] | 按页面组织的答案 |
 | `answer_survey.pages[].id` | string | 页面 ID |
 | `answer_survey.pages[].questions` | object[] | 该页的答案 |
-| `answer_survey.pages[].questions[].id` | string | 题目 ID 或组合答案 ID，评分和矩阵的组成见下表 |
+| `answer_survey.pages[].questions[].id` | string | 题目 ID，矩阵行 ID 单独放入 groups |
 | `answer_survey.pages[].questions[].type` | string | 题型 |
-| `answer_survey.pages[].questions[].text` | string | 填空内容 |
-| `answer_survey.pages[].questions[].answer` | string | 评分值或矩阵行选中值 |
-| `answer_survey.pages[].questions[].blanks` | object[] | 选项填空，每项含 id 和 text |
-| `answer_survey.pages[].questions[].options` | object[] | 选择题选项，每项含 id、text 和 checked，checked 为 0 或 1 |
+| `answer_survey.pages[].questions[].text` | string | 填空内容或评分值字符串 |
+| `answer_survey.pages[].questions[].blanks` | object[] | 选项填空，每项含 id 和 value |
+| `answer_survey.pages[].questions[].options` | object[] | 选择题中已选中的选项，每项含 id、text 和 checked，checked 为 1 |
+| `answer_survey.pages[].questions[].groups` | object[] | 矩阵答案，每项含行 id 以及该行的 options 或 text |
+| `answer_survey.pages[].questions[].id_list` | string[] | 联动题从根到叶的选项 ID |
+| `answer_survey.pages[].questions[].text_list` | string[] | 与 id_list 顺序对应的选项文本 |
 
 ```json
 {
@@ -105,14 +107,15 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 | 字段名 | 类型 | 说明 |
 | --- | --- | --- |
 | `填空` | object | 使用 `id`、`type` 和 `text`，多段文本用换行连接 |
-| `选择` | object | 使用 `options` 保存各选项状态，选项附填放入 `blanks` |
-| `评分` | object | 星级和 NPS 的 `id` 为 `{题目ID}-{分值}`，`answer` 为分值字符串 |
-| `矩阵单选` | object[] | 逐行提交，`id` 为 `{题目ID}_{行ID}_{选项ID}`，缺少行 ID 时为 `{题目ID}_{选项ID}`，`answer` 为 `on` |
-| `矩阵星级` | object[] | 逐行提交，`id` 为 `{题目ID}-{行ID}-{分值}`，缺少行 ID 时为 `{题目ID}-{分值}`，`answer` 为 `on` |
+| `选择` | object | `options` 仅列出选中的选项，选项附填放入 `blanks` |
+| `评分` | object | 星级和 NPS 使用原题目 ID，`text` 为分值字符串，NPS 的零分写为 `"0"` |
+| `矩阵单选` | object | `groups` 每项含行 ID 和仅含选中项的 `options` |
+| `矩阵量表` | object | `groups` 每项含行 ID 和分值字符串 `text` |
+| `联动` | object | `id_list` 和 `text_list` 描述同一条从根到叶的选项路径 |
 
 ### 题型请求示例
 
-请求体 `answer_survey.pages[]` 中的一页，单选附填使用 `fillblank-1`，矩阵单选的两行分别选择 `o2` 和 `o1`
+请求体 `answer_survey.pages[]` 中的一页，涵盖单选附填、矩阵单选、联动、NPS 和矩阵量表
 
 ```json
 {
@@ -121,14 +124,22 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
     {
       "id": "q1",
       "type": "radio",
-      "blanks": [{"id": "fillblank-1", "text": "补充信息"}],
+      "blanks": [{"id": "fillblank-1", "value": "补充信息"}],
       "options": [
-        {"id": "o1", "text": "A", "checked": 0},
         {"id": "o2", "text": "其他 {fillblank-1}", "checked": 1}
       ]
     },
-    {"id": "q2_r1_o2", "type": "matrix_radio", "answer": "on"},
-    {"id": "q2_r2_o1", "type": "matrix_radio", "answer": "on"}
+    {
+      "id": "q2",
+      "type": "matrix_radio",
+      "groups": [
+        {"id": "r1", "options": [{"id": "o2", "text": "不满意", "checked": 1}]},
+        {"id": "r2", "options": [{"id": "o1", "text": "满意", "checked": 1}]}
+      ]
+    },
+    {"id": "q3", "type": "chained_selects", "id_list": ["l2", "l21"], "text_list": ["乙", "二"]},
+    {"id": "q4", "type": "nps", "text": "0"},
+    {"id": "q5", "type": "matrix_star", "groups": [{"id": "r1", "text": "5"}]}
   ]
 }
 ```
