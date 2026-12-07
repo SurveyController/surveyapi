@@ -125,8 +125,30 @@
                     "value": {
                       "code": "OK",
                       "data": {
+                        "status": 2,
                         "title": "腾讯问卷标题 - 腾讯问卷",
                         "rule": "{\"model\":[{\"condition\":[{\"condition\":{\"subjects\":[\"q-1::o-2\"],\"action\":\"selectOn\",\"operator\":\"&&\"},\"operator\":\"&&\"}],\"expects\":[{\"action\":\"BranchToAction\",\"objects\":[],\"from\":\"q-1\",\"to\":\"q-4\"}],\"type\":\"ConditionStatement\"},{\"condition\":[{\"condition\":{\"subjects\":[\"q-2::o-1\"],\"action\":\"selectOn\",\"operator\":\"&&\"},\"operator\":\"&&\"}],\"expects\":[{\"action\":\"ShowAction\",\"objects\":[\"q-3\"]}],\"type\":\"ConditionStatement\"}],\"version\":\"3.0\"}"
+                      }
+                    }
+                  },
+                  "stopped": {
+                    "summary": "样卷停止收集后的元数据响应节选",
+                    "value": {
+                      "code": "OK",
+                      "data": {
+                        "status": 3
+                      }
+                    }
+                  },
+                  "notYetOpen": {
+                    "summary": "样卷定时未开放时的元数据响应节选",
+                    "value": {
+                      "code": "OK",
+                      "data": {
+                        "status": 2,
+                        "started_on": 1796659200,
+                        "finished_on": 1796831999,
+                        "answer_by_schedule": false
                       }
                     }
                   }
@@ -191,6 +213,7 @@
                     "value": {
                       "code": "OK",
                       "data": {
+                        "code": 0,
                         "questions": [
                           {
                             "id": "q1",
@@ -321,6 +344,28 @@
                             "page_id": "p-2"
                           }
                         ]
+                      }
+                    }
+                  },
+                  "stopped": {
+                    "summary": "样卷停止收集后的题目响应节选",
+                    "value": {
+                      "code": "OK",
+                      "data": {
+                        "code": 4,
+                        "questions": [],
+                        "registration_redirect_url": ""
+                      }
+                    }
+                  },
+                  "notYetOpen": {
+                    "summary": "样卷定时未开放时的题目响应节选",
+                    "value": {
+                      "code": "OK",
+                      "data": {
+                        "code": 20001,
+                        "questions": [],
+                        "registration_redirect_url": ""
                       }
                     }
                   }
@@ -607,6 +652,24 @@
           "data": {
             "type": "object",
             "properties": {
+              "status": {
+                "type": "integer",
+                "description": "问卷状态，同一样卷开放和定时未开放时均为 2，停止收集后为 3"
+              },
+              "started_on": {
+                "type": "integer",
+                "format": "int64",
+                "description": "开始时间，Unix 秒时间戳"
+              },
+              "finished_on": {
+                "type": "integer",
+                "format": "int64",
+                "description": "结束时间，Unix 秒时间戳，未设置结束时间的样卷返回 0"
+              },
+              "answer_by_schedule": {
+                "type": "boolean",
+                "description": "定时未开放的样卷返回 false"
+              },
               "title": {
                 "type": "string",
                 "description": "问卷标题"
@@ -637,11 +700,19 @@
           "data": {
             "type": "object",
             "properties": {
+              "code": {
+                "type": "integer",
+                "description": "题目读取状态，同一样卷开放时为 0，定时未开放时为 20001，停止收集后为 4"
+              },
               "questions": {
                 "type": "array",
+                "description": "题目列表，定时未开放和停止收集的样卷均返回空数组",
                 "items": {
                   "$ref": "#/components/schemas/SurveyQuestion"
                 }
+              },
+              "registration_redirect_url": {
+                "type": "string"
               }
             }
           },

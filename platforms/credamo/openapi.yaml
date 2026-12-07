@@ -78,6 +78,7 @@ paths:
                     success: true
                     data:
                       surveyName: 见数样卷
+                      surveyStatus: 2
                       blocks:
                       - blockElements:
                         - qstId: 101
@@ -139,6 +140,12 @@ paths:
                           answers:
                           - answerId: 71
                             display: 满意
+                paused:
+                  summary: 样卷暂停后的详情响应节选
+                  value:
+                    success: true
+                    data:
+                      surveyStatus: 1
   /v1/survey/answer/noauth/init/{shortUrl}:
     get:
       summary: 初始化答卷
@@ -181,6 +188,12 @@ paths:
                     data:
                       answerToken: abc%2Bdef%2Fghi%3D
                       timestamp: 1710000000000
+                paused:
+                  summary: 样卷暂停后的初始化响应
+                  value:
+                    success: false
+                    message: 亲，该问卷已暂停，请退出作答
+                    code: '2010'
   /v1/survey/answer/noauth/save:
     post:
       summary: 保存答卷
@@ -301,6 +314,9 @@ components:
         surveyTitle:
           type: string
           description: 问卷标题
+        surveyStatus:
+          type: integer
+          description: 问卷状态，同一样卷开放时为 2，暂停后为 1
         questions:
           type: array
           items:
@@ -490,6 +506,9 @@ components:
             success:
               type: boolean
               description: false 表示失败
+            code:
+              type: string
+              description: 业务错误码，暂停样卷的初始化请求返回字符串 2010
             message:
               type: string
               description: 失败说明

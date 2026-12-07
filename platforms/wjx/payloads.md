@@ -41,6 +41,32 @@ var allowWeiXin=1;
 
 此处的 1 表示该页面仅允许在微信中作答
 
+### 发放状态的响应片段
+
+相同的 `GET /vm/ei3sVrE.aspx` 在三种状态下均返回 HTTP 200，响应类型均为 `text/html; charset=utf-8`。以下片段只保留状态和时间字段
+
+正常发放，2026-12-04 08:00:47 UTC
+
+```html
+<script>var isRunning=1;</script>
+```
+
+停止发放，2026-12-07 14:47:26 UTC
+
+```html
+<script>var isRunning=0;</script>
+```
+
+等待定时开放，2026-12-07 14:53:06 UTC
+
+```html
+<script>var nowTime = "2026-12-07 22:53:06";</script>
+<div id='divstarttime' left='172733'></div>
+<script>var isRunning=1;</script>
+```
+
+2026-12-07 14:54:03 UTC 再次采集得到 `nowTime="2026-12-07 22:54:03"` 和 `left="172676"`。两次相加均得到北京时间 2026-12-09 22:51:59，页面显示的开放时间为 22:52
+
 ## 设置菜单选择 (GET /joinnew/setmenuselnew.aspx)
 
 ### 请求

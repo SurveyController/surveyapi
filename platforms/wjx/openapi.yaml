@@ -29,11 +29,24 @@ paths:
       responses:
         '200':
           description: >-
-            成功获取问卷页面。HTML 内嵌脚本中的 allowWeiXin=1 表示该页面仅允许在微信中作答。实测非微信浏览器访问此类样卷仍返回 HTTP 200，响应体包含题目 HTML
+            获取问卷 HTML。样卷正常发放、停止发放和等待定时开放均返回 200。脚本 isRunning 为 0 表示停止发放，为 1 时还需检查定时开放字段。divstarttime 的正数 left 属性给出等待秒数，叠加脚本中的北京时间 nowTime 得到预计开放时间。HTML 内嵌脚本中的 allowWeiXin=1 表示该页面仅允许在微信中作答，实测非微信浏览器仍收到含题目 HTML 的 200 响应
           content:
             text/html:
               schema:
                 type: string
+              examples:
+                running:
+                  summary: 正常发放响应片段
+                  value: '<script>var isRunning=1;</script>'
+                stopped:
+                  summary: 停止发放响应片段
+                  value: '<script>var isRunning=0;</script>'
+                scheduled:
+                  summary: 等待定时开放响应片段
+                  value: |-
+                    <script>var nowTime = "2026-12-07 22:53:06";</script>
+                    <div id='divstarttime' left='172733'></div>
+                    <script>var isRunning=1;</script>
           headers:
             Set-Cookie:
               schema:
@@ -41,8 +54,6 @@ paths:
               description: 包含问卷会话 Cookie
         '404':
           description: 问卷不存在
-        '403':
-          description: 问卷已停止或未开放
 
   /joinnew/setmenuselnew.aspx:
     get:

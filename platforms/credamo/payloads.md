@@ -128,6 +128,7 @@ Content-Type: application/json
   "success": true,
   "data": {
     "surveyName": "见数样卷",
+    "surveyStatus": 2,
     "blocks": [
       {
         "blockElements": [
@@ -223,6 +224,19 @@ Content-Type: application/json
 }
 ```
 
+### 样卷暂停后的详情响应
+
+HTTP 200 响应节选，`success` 仍为 `true`，原响应保留题块和题目
+
+```json
+{
+  "success": true,
+  "data": {
+    "surveyStatus": 1
+  }
+}
+```
+
 ## 初始化答卷 (GET /v1/survey/answer/noauth/init/{shortUrl})
 
 ### 请求
@@ -256,6 +270,18 @@ Content-Type: application/json
     "answerToken": "abc%2Bdef%2Fghi%3D",
     "timestamp": 1710000000000
   }
+}
+```
+
+### 样卷暂停后的初始化响应
+
+HTTP 200 响应，业务失败码 `code` 是字符串
+
+```json
+{
+  "success": false,
+  "message": "亲，该问卷已暂停，请退出作答",
+  "code": "2010"
 }
 ```
 

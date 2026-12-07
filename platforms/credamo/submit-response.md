@@ -42,6 +42,8 @@ User-Agent: Mozilla/5.0
 | 字段名 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | bool | false 表示失败 |
+| `code` | string | 业务错误码，暂停样卷的初始化请求返回 `"2010"` |
+| `message` | string | 业务错误说明 |
 | `data` | object | 初始化对象，也可直接出现在响应顶层 |
 | `data.answerToken` | string | 保存答卷时使用的令牌 |
 | `data.timestamp` | int 或 string | 初始化响应中的 Unix 毫秒时间戳 |
@@ -53,6 +55,16 @@ User-Agent: Mozilla/5.0
     "answerToken": "abc%2Bdef%2Fghi%3D",
     "timestamp": 1710000000000
   }
+}
+```
+
+暂停样卷的初始化请求仍返回 HTTP 200
+
+```json
+{
+  "success": false,
+  "message": "亲，该问卷已暂停，请退出作答",
+  "code": "2010"
 }
 ```
 

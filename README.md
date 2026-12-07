@@ -45,3 +45,6 @@ surveyapi/
 │       └── submit-response.md      # Credamo 见数：提交答卷
 └── README.md
 ```
+
+## MPL-2.0 License
+

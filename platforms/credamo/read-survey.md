@@ -42,6 +42,7 @@ signature: ${SIGNATURE}
 | `message / msg` | string | 失败说明 |
 | `data` | object | 问卷详情，也可直接出现在响应顶层 |
 | `data.surveyTitle` | string | 问卷标题 |
+| `data.surveyStatus` | int | 问卷状态，同一样卷开放时为 `2`，暂停后为 `1` |
 | `data.questions` | object[] | 题目列表 |
 | `data.blocks[].blockElements` | object[] | 按块组织的题目，元素可直接为题目或包含 `question`、`qst`、`surveyQuestion` |
 | `data.questions[].qstId` | int 或 string | 提交答卷时使用的题目 ID |
@@ -52,6 +53,8 @@ signature: ${SIGNATURE}
 | `data.questions[].selector` | int 或 string | 选择方式，例如 `1` 为单选，`2` 为多选 |
 | `data.questions[].choices` | object[] | 选项或矩阵行，包含 `choiceId` 和 `display` |
 | `data.questions[].answers` | object[] | 矩阵列，包含 `answerId` 和 `display` |
+
+暂停样卷仍返回 HTTP 200、`success: true` 和完整题块，`surveycore-py` 根据详情的 `data.surveyStatus: 1` 结束解析
 
 ```json
 {
@@ -129,6 +132,7 @@ signature: ${SIGNATURE}
   "success": true,
   "data": {
     "surveyName": "见数样卷",
+    "surveyStatus": 2,
     "blocks": [
       {
         "blockElements": [

@@ -105,6 +105,14 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 | `code` | string | 业务状态码，成功响应示例为 `OK` |
 | `data.title` | string | 问卷标题 |
 | `data.rule` | string | 问卷逻辑的 JSON 字符串 |
+| `data.status` | int | 问卷状态，同一样卷开放和定时未开放时均为 `2`，停止收集后为 `3` |
+| `data.started_on` | int | 开始时间，Unix 秒时间戳 |
+| `data.finished_on` | int | 结束时间，Unix 秒时间戳，未设置结束时间的样卷返回 `0` |
+| `data.answer_by_schedule` | bool | 定时未开放的样卷返回 `false` |
+
+停止收集的样卷仍返回 HTTP 200 和外层 `code: "OK"`，`surveycore-py` 根据元数据的 `data.status: 3` 结束解析
+
+定时未开放由题目接口的 `data.code: 20001` 标识，开放时间取自元数据的 `data.started_on`
 
 3.0 版规则出现在元数据 `data.rule` 中，样例的题目和选项响应同时返回空的 `goto`、`refer` 和 `display`
 
@@ -118,6 +126,7 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 {
   "code": "OK",
   "data": {
+    "status": 2,
     "title": "腾讯问卷标题 - 腾讯问卷",
     "rule": "{\"model\":[{\"condition\":[{\"condition\":{\"subjects\":[\"q-1::o-2\"],\"action\":\"selectOn\",\"operator\":\"&&\"},\"operator\":\"&&\"}],\"expects\":[{\"action\":\"BranchToAction\",\"objects\":[],\"from\":\"q-1\",\"to\":\"q-4\"}],\"type\":\"ConditionStatement\"},{\"condition\":[{\"condition\":{\"subjects\":[\"q-2::o-1\"],\"action\":\"selectOn\",\"operator\":\"&&\"},\"operator\":\"&&\"}],\"expects\":[{\"action\":\"ShowAction\",\"objects\":[\"q-3\"]}],\"type\":\"ConditionStatement\"}],\"version\":\"3.0\"}"
   }
@@ -175,7 +184,8 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 | 字段名 | 类型 | 说明 |
 | --- | --- | --- |
 | `code` | string | 业务状态码，成功响应示例为 `OK` |
-| `data.questions` | object[] | 题目列表 |
+| `data.code` | int | 题目读取状态，同一样卷开放时为 `0`，定时未开放时为 `20001`，停止收集后为 `4` |
+| `data.questions` | object[] | 题目列表，定时未开放和停止收集的样卷均返回空数组 |
 | `data.questions[].id` | string | 题目 ID |
 | `data.questions[].page_id` | string | 页面 ID |
 | `data.questions[].page` | int | 页码 |
@@ -202,6 +212,7 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 {
   "code": "OK",
   "data": {
+    "code": 0,
     "questions": [
       {
         "id": "q1",

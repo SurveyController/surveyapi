@@ -97,8 +97,38 @@ Content-Type: application/json
 {
   "code": "OK",
   "data": {
+    "status": 2,
     "title": "腾讯问卷标题 - 腾讯问卷",
     "rule": "{\"model\":[{\"condition\":[{\"condition\":{\"subjects\":[\"q-1::o-2\"],\"action\":\"selectOn\",\"operator\":\"&&\"},\"operator\":\"&&\"}],\"expects\":[{\"action\":\"BranchToAction\",\"objects\":[],\"from\":\"q-1\",\"to\":\"q-4\"}],\"type\":\"ConditionStatement\"},{\"condition\":[{\"condition\":{\"subjects\":[\"q-2::o-1\"],\"action\":\"selectOn\",\"operator\":\"&&\"},\"operator\":\"&&\"}],\"expects\":[{\"action\":\"ShowAction\",\"objects\":[\"q-3\"]}],\"type\":\"ConditionStatement\"}],\"version\":\"3.0\"}"
+  }
+}
+```
+
+### 样卷停止收集后的元数据响应
+
+HTTP 200 响应节选，外层 `code` 仍为 `OK`
+
+```json
+{
+  "code": "OK",
+  "data": {
+    "status": 3
+  }
+}
+```
+
+### 样卷定时未开放时的元数据响应
+
+HTTP 200 响应节选，Unix 秒时间戳对应北京时间 2026 年 12 月 8 日 00:00:00 开放、12 月 9 日 23:59:59 结束
+
+```json
+{
+  "code": "OK",
+  "data": {
+    "status": 2,
+    "started_on": 1796659200,
+    "finished_on": 1796831999,
+    "answer_by_schedule": false
   }
 }
 ```
@@ -131,6 +161,7 @@ Content-Type: application/json
 {
   "code": "OK",
   "data": {
+    "code": 0,
     "questions": [
       {
         "id": "q1",
@@ -187,6 +218,36 @@ Content-Type: application/json
         "groups": [["l1", "甲", [["l11", "一"]]], ["l2", "乙", [["l21", "二"]]]]
       }
     ]
+  }
+}
+```
+
+### 样卷停止收集后的题目响应
+
+HTTP 200 响应节选，`data.code` 从 `0` 变为 `4`，题目列表为空
+
+```json
+{
+  "code": "OK",
+  "data": {
+    "code": 4,
+    "questions": [],
+    "registration_redirect_url": ""
+  }
+}
+```
+
+### 样卷定时未开放时的题目响应
+
+HTTP 200 响应节选，外层 `code` 为 `OK`，`surveycore-py` 根据内层业务码 `data.code: 20001` 识别未开放
+
+```json
+{
+  "code": "OK",
+  "data": {
+    "code": 20001,
+    "questions": [],
+    "registration_redirect_url": ""
   }
 }
 ```
