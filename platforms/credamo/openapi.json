@@ -124,6 +124,106 @@
                         ]
                       }
                     }
+                  },
+                  "blockRules": {
+                    "summary": "题块内的跳转、显隐和重复显示题号",
+                    "value": {
+                      "success": true,
+                      "data": {
+                        "surveyName": "见数样卷",
+                        "blocks": [
+                          {
+                            "blockElements": [
+                              {
+                                "qstId": 101,
+                                "questionId": "first000",
+                                "qstNo": "Q1",
+                                "sortNo": 1,
+                                "questionText": "示例<img src=\"https://example.com/title.png\">",
+                                "qstTip": "请选择一项",
+                                "questionType": 2,
+                                "selector": 1,
+                                "setting": {
+                                  "isForceResponse": true
+                                },
+                                "choices": [
+                                  {
+                                    "choiceId": 11,
+                                    "choiceNo": 1,
+                                    "display": "A<img src=\"https://example.com/option.png\">"
+                                  },
+                                  {
+                                    "choiceId": 12,
+                                    "choiceNo": 2,
+                                    "display": "其他",
+                                    "extend": {
+                                      "isTextEntry": true,
+                                      "isForceResponse": true,
+                                      "setting": {
+                                        "isChoiceForce": true
+                                      }
+                                    }
+                                  }
+                                ],
+                                "skipLogic": [
+                                  {
+                                    "questionId": "first000",
+                                    "condition": 1,
+                                    "choiceLocator": "2",
+                                    "skipToDestination": "last0000",
+                                    "locator": "",
+                                    "inputValue": "",
+                                    "skipEndUrl": ""
+                                  }
+                                ]
+                              },
+                              {
+                                "qstId": 102,
+                                "questionId": "show0000",
+                                "qstNo": "Q11",
+                                "sortNo": 2,
+                                "questionText": "条件显示的文本题",
+                                "questionType": 1,
+                                "displayLogic": [
+                                  {
+                                    "sourceQuestionId": "first000",
+                                    "type": 1,
+                                    "logicType": 1,
+                                    "conjuction": 1,
+                                    "operator": 1,
+                                    "choiceLocator": "1",
+                                    "questionIsInLoop": 0,
+                                    "leftOperand": "",
+                                    "rightOperand": ""
+                                  }
+                                ]
+                              },
+                              {
+                                "qstId": 106,
+                                "questionId": "last0000",
+                                "qstNo": "Q11",
+                                "sortNo": 3,
+                                "questionText": "矩阵题",
+                                "questionType": 4,
+                                "choices": [
+                                  {
+                                    "choiceId": 61,
+                                    "choiceNo": 1,
+                                    "display": "行 1"
+                                  }
+                                ],
+                                "answers": [
+                                  {
+                                    "answerId": 71,
+                                    "display": "满意"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
                   }
                 }
               }
@@ -439,6 +539,10 @@
                 }
               }
             }
+          },
+          "surveyName": {
+            "type": "string",
+            "description": "问卷名称"
           }
         }
       },
@@ -465,7 +569,7 @@
                 "type": "string"
               }
             ],
-            "description": "题目标识"
+            "description": "平台题目 ID，跳转和显隐规则使用"
           },
           "qstNo": {
             "oneOf": [
@@ -476,7 +580,7 @@
                 "type": "string"
               }
             ],
-            "description": "题号"
+            "description": "显示题号，实测可重复"
           },
           "qstTitle": {
             "type": "string",
@@ -522,7 +626,33 @@
                 },
                 "display": {
                   "type": "string",
-                  "description": "显示文本"
+                  "description": "选项文本，可能含 HTML 图片标签"
+                },
+                "choiceNo": {
+                  "type": "integer",
+                  "description": "题内选项编号，由 choiceLocator 引用"
+                },
+                "extend": {
+                  "type": "object",
+                  "properties": {
+                    "isTextEntry": {
+                      "type": "boolean",
+                      "description": "选项附带文本输入"
+                    },
+                    "isForceResponse": {
+                      "type": "boolean",
+                      "description": "样例中附带文本输入的选项均返回 true"
+                    },
+                    "setting": {
+                      "type": "object",
+                      "properties": {
+                        "isChoiceForce": {
+                          "type": "boolean",
+                          "description": "附填设置，样例中观察到 true 和 false"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -551,6 +681,107 @@
               }
             },
             "description": "矩阵列，包含 `answerId` 和 `display`"
+          },
+          "sortNo": {
+            "type": "integer",
+            "description": "块内题目的作答顺序"
+          },
+          "questionText": {
+            "type": "string",
+            "description": "题干，可能含 HTML 图片标签"
+          },
+          "qstTip": {
+            "type": "string",
+            "description": "题目说明，可能为字符串空值"
+          },
+          "setting": {
+            "type": "object",
+            "properties": {
+              "isForceResponse": {
+                "type": "boolean",
+                "description": "是否必答"
+              }
+            }
+          },
+          "skipLogic": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "questionId": {
+                  "type": "string",
+                  "description": "来源题的平台题目 ID"
+                },
+                "choiceLocator": {
+                  "type": "string",
+                  "description": "选择题条件引用的 choiceNo"
+                },
+                "condition": {
+                  "type": "integer",
+                  "description": "选择题 1 为选中，2 为未选中，文本或评分比较 5 为相等，6 为不等"
+                },
+                "inputValue": {
+                  "type": "string",
+                  "description": "文本比较值"
+                },
+                "skipToDestination": {
+                  "type": "string",
+                  "description": "目标题的 questionId，或 ENDOFSURVEY、ENDOFERROR 等流程标记"
+                },
+                "locator": {
+                  "type": "string",
+                  "description": "附加定位字段，样例为空"
+                },
+                "skipEndUrl": {
+                  "type": "string",
+                  "description": "结束跳转地址，样例为空"
+                }
+              }
+            }
+          },
+          "displayLogic": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sourceQuestionId": {
+                  "type": "string",
+                  "description": "来源题的平台题目 ID"
+                },
+                "type": {
+                  "type": "integer",
+                  "description": "样例值为 1"
+                },
+                "logicType": {
+                  "type": "integer",
+                  "description": "选项显隐样例值为 1"
+                },
+                "operator": {
+                  "type": "integer",
+                  "description": "选择题 1 为选中，2 为未选中"
+                },
+                "choiceLocator": {
+                  "type": "string",
+                  "description": "来源题选项的 choiceNo"
+                },
+                "conjuction": {
+                  "type": "integer",
+                  "description": "前端合并多条条件时，1 为且，其余为或"
+                },
+                "leftOperand": {
+                  "type": "string",
+                  "description": "附加左操作数，样例为空"
+                },
+                "rightOperand": {
+                  "type": "string",
+                  "description": "附加右操作数，样例为空"
+                },
+                "questionIsInLoop": {
+                  "type": "integer",
+                  "description": "样例值为 0"
+                }
+              }
+            }
           }
         }
       },
@@ -657,7 +888,7 @@
             "items": {
               "$ref": "#/components/schemas/AnswerQuestion"
             },
-            "description": "题目答案列表"
+            "description": "题目答案列表，客户端只编码逻辑路径中实际作答的题目"
           }
         }
       },
@@ -673,7 +904,7 @@
                 "type": "string"
               }
             ],
-            "description": "答卷题目 ID"
+            "description": "详情响应中的 qstId"
           },
           "answerTime": {
             "type": "integer",

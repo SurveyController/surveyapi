@@ -31,6 +31,16 @@ Content-Encoding: gzip
 Vary: Accept-Encoding
 ```
 
+### 微信专属样卷的响应片段
+
+另一份样卷的页面由非微信浏览器请求，返回 HTTP 200 和包含题目的 HTML。响应的内嵌脚本包含以下作答渠道标记
+
+```js
+var allowWeiXin=1;
+```
+
+此处的 1 表示该页面仅允许在微信中作答
+
 ## 设置菜单选择 (GET /joinnew/setmenuselnew.aspx)
 
 ### 请求
@@ -128,6 +138,28 @@ Set-Cookie: SERVERID=c4b399ae928d1f610f814996e4778c43|1795708382|1795708381;Path
 success
 ```
 
+### 实测验证回执
+
+2026 年 12 月 4 日，CI 样卷 `ei3sVrE` 在同一客户端会话顺序提交，前 4 次返回代码 `10`，第 5 次返回代码 `7`
+
+相关响应头
+
+```http
+HTTP/1.1 200 OK
+Date: Fri, 04 Dec 2026 09:27:47 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Encoding: gzip
+Content-Length: 194
+Cache-Control: private
+Vary: Accept-Encoding
+```
+
+完整解压正文为 UTF-8，共 43 字节，末尾无换行
+
+```text
+7〒需要安全校验，请重新提交！
+```
+
 ## 题目关联与跳至提交样例
 
 2026 年 12 月 2 日从样卷 `ei3sVrE` 的读取响应中摘录相关属性
@@ -180,8 +212,8 @@ def _build_jqsign(jqnonce: str, ktimes: int) -> str:
 
 ### 时间戳说明
 
-- `starttime`，格式 `YYYY/MM/DD HH:MM:SS`
-- `cst`，客户端时间戳（毫秒）
+- `starttime`，作答开始时间，不能早于问卷所有者最后一次编辑问卷的时间
+- `cst`，与 `starttime` 对应的 Unix 毫秒时间戳，surveycore-py 使用 UTC+08:00 将同一时刻格式化为 `年/月/日 时:分:秒`
 - `t`，当前时间戳（毫秒）
 - `ktimes`，答题耗时（秒）= (t - cst) / 1000
 

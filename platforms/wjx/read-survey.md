@@ -49,6 +49,12 @@ Connection: keep-alive
 }
 ```
 
+### 作答渠道限制
+
+HTML 内嵌脚本中的 `allowWeiXin=1` 表示该页面仅允许在微信中作答。实测非微信浏览器访问此类样卷仍返回 HTTP 200，响应体包含题目 HTML
+
+见[微信专属样卷的响应片段](payloads.md#微信专属样卷的响应片段)
+
 ### 样卷的题型与逻辑属性
 
 | HTML 属性 | 含义 |
@@ -131,8 +137,8 @@ curl -v \
 | 字段名 | 类型 | 说明 |
 | --- | --- | --- |
 | `shortid` | string | 问卷短编号 |
-| `starttime` | string | 答题开始时间，格式 YYYY/MM/DD HH:MM:SS |
-| `cst` | integer | 客户端时间戳（毫秒） |
+| `starttime` | string | 作答开始时间，不能早于问卷所有者最后一次编辑问卷的时间，格式为 `年/月/日 时:分:秒` |
+| `cst` | integer | 与 `starttime` 对应的 Unix 毫秒时间戳 |
 | `source` | string | 访问来源，直链访问、微信、手机访问 |
 | `submittype` | integer | 提交类型，固定为 1 |
 | `ktimes` | integer | 答题耗时（秒） |
@@ -184,8 +190,8 @@ submitdata=1%242%7D2%24-3%2C-3%2C-3%2C-3%2C-3%7D3%24-3%7D4%24%28%E8%B7%B3%E8%BF%
 
 | 字段名 | 类型 | 说明 |
 | --- | --- | --- |
-| `status_code` | integer | HTTP 状态码，200 表示成功 |
-| `body` | string | 响应文本，success 表示成功 |
+| `status_code` | integer | HTTP 状态码，业务结果由响应体给出 |
+| `body` | string | 文本业务回执，完成页样例与前端验证分支见 [提交响应](submit-response.md#响应) |
 
 ```json
 {

@@ -118,8 +118,8 @@ User-Agent: Mozilla/5.0
 | `status` | int | 提交状态，固定为 1 |
 | `resolution` | string | 分辨率 |
 | `sourceDetail` | int | 答卷来源，示例值为 `1` |
-| `answerQstList` | object[] | 题目答案列表 |
-| `answerQstList[].qstId` | int 或 string | 答卷题目 ID |
+| `answerQstList` | object[] | 题目答案列表，客户端只编码逻辑路径中实际作答的题目 |
+| `answerQstList[].qstId` | int 或 string | 详情响应中的 `qstId`，跳转和显隐规则通过 `questionId` 关联 |
 | `answerQstList[].answerTime` | int | 该题作答时长，单位为整数毫秒 |
 | `answerQstList[].answerContent` | string | 填空内容 |
 | `answerQstList[].questionType / answerQstList[].subSelector` | int | 部分选择题附带的题型与子类型 |

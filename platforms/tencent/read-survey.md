@@ -104,12 +104,22 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 | --- | --- | --- |
 | `code` | string | 业务状态码，成功响应示例为 `OK` |
 | `data.title` | string | 问卷标题 |
+| `data.rule` | string | 问卷逻辑的 JSON 字符串 |
+
+3.0 版规则出现在元数据 `data.rule` 中，样例的题目和选项响应同时返回空的 `goto`、`refer` 和 `display`
+
+| 字段 | 作用 |
+| --- | --- |
+| `model[].condition[].condition.subjects[]` | `题目ID::选项ID`，两个 ID 分别对照题目响应的 `id` 和 `options[].id` |
+| `model[].condition[].condition.action` | 已观察到 `selectOn`，表示选中指定选项 |
+| `model[].expects[]` | `BranchToAction` 的 `from` 和 `to` 为起止题目 ID，`ShowAction` 的 `objects` 为显示目标题 ID 列表 |
 
 ```json
 {
   "code": "OK",
   "data": {
-    "title": "腾讯问卷标题 - 腾讯问卷"
+    "title": "腾讯问卷标题 - 腾讯问卷",
+    "rule": "{\"model\":[{\"condition\":[{\"condition\":{\"subjects\":[\"q-1::o-2\"],\"action\":\"selectOn\",\"operator\":\"&&\"},\"operator\":\"&&\"}],\"expects\":[{\"action\":\"BranchToAction\",\"objects\":[],\"from\":\"q-1\",\"to\":\"q-4\"}],\"type\":\"ConditionStatement\"},{\"condition\":[{\"condition\":{\"subjects\":[\"q-2::o-1\"],\"action\":\"selectOn\",\"operator\":\"&&\"},\"operator\":\"&&\"}],\"expects\":[{\"action\":\"ShowAction\",\"objects\":[\"q-3\"]}],\"type\":\"ConditionStatement\"}],\"version\":\"3.0\"}"
   }
 }
 ```

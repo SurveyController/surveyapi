@@ -54,7 +54,7 @@ Accept-Language: zh-CN,zh;q=0.9,en;q=0.8
 | `answer_survey.locale` | string | 语言代码，例如 `zhs` |
 | `answer_survey.pages` | object[] | 按页面组织的答案 |
 | `answer_survey.pages[].id` | string | 页面 ID |
-| `answer_survey.pages[].questions` | object[] | 该页的答案 |
+| `answer_survey.pages[].questions` | object[] | 该页的答案，客户端只编码逻辑路径中实际作答的题目 |
 | `answer_survey.pages[].questions[].id` | string | 题目 ID，矩阵行 ID 单独放入 groups |
 | `answer_survey.pages[].questions[].type` | string | 题型 |
 | `answer_survey.pages[].questions[].text` | string | 填空内容或评分值字符串 |

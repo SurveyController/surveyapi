@@ -49,14 +49,14 @@ paths:
       description: 获取问卷元数据
       operationId: getSurveyMeta
       parameters:
-        - $ref: '#/components/parameters/path_survey_id'
-        - $ref: '#/components/parameters/query_hash'
-        - $ref: '#/components/parameters/query_requestTime'
-        - $ref: '#/components/parameters/query_locale'
-        - $ref: '#/components/parameters/header_Accept_Language'
-        - $ref: '#/components/parameters/header_User_Agent'
-        - $ref: '#/components/parameters/header_Origin'
-        - $ref: '#/components/parameters/header_Referer'
+      - $ref: '#/components/parameters/path_survey_id'
+      - $ref: '#/components/parameters/query_hash'
+      - $ref: '#/components/parameters/query_requestTime'
+      - $ref: '#/components/parameters/query_locale'
+      - $ref: '#/components/parameters/header_Accept_Language'
+      - $ref: '#/components/parameters/header_User_Agent'
+      - $ref: '#/components/parameters/header_Origin'
+      - $ref: '#/components/parameters/header_Referer'
       responses:
         '200':
           description: JSON 响应
@@ -71,6 +71,7 @@ paths:
                     code: OK
                     data:
                       title: 腾讯问卷标题 - 腾讯问卷
+                      rule: '{"model":[{"condition":[{"condition":{"subjects":["q-1::o-2"],"action":"selectOn","operator":"&&"},"operator":"&&"}],"expects":[{"action":"BranchToAction","objects":[],"from":"q-1","to":"q-4"}],"type":"ConditionStatement"},{"condition":[{"condition":{"subjects":["q-2::o-1"],"action":"selectOn","operator":"&&"},"operator":"&&"}],"expects":[{"action":"ShowAction","objects":["q-3"]}],"type":"ConditionStatement"}],"version":"3.0"}'
   /api/v2/respondent/surveys/{survey_id}/questions:
     get:
       summary: 获取问卷题目
@@ -336,6 +337,9 @@ components:
             title:
               type: string
               description: 问卷标题
+            rule:
+              type: string
+              description: 问卷逻辑 JSON 字符串，3.0 版的规则位于 model
         message:
           type: string
           description: 失败说明
@@ -533,7 +537,7 @@ components:
                     type: array
                     items:
                       $ref: '#/components/schemas/AnswerQuestion'
-                    description: 该页的答案
+                    description: 该页的答案，客户端只编码逻辑路径中实际作答的题目
               description: 按页面组织的答案
     AnswerQuestion:
       type: object

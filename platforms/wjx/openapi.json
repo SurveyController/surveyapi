@@ -38,7 +38,7 @@
         ],
         "responses": {
           "200": {
-            "description": "成功获取问卷页面",
+            "description": "成功获取问卷页面。HTML 内嵌脚本中的 allowWeiXin=1 表示该页面仅允许在微信中作答。实测非微信浏览器访问此类样卷仍返回 HTTP 200，响应体包含题目 HTML",
             "content": {
               "text/html": {
                 "schema": {
@@ -137,10 +137,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "date-time",
               "example": "2026/11/26 23:51:36"
             },
-            "description": "答题开始时间，格式 YYYY/MM/DD HH:MM:SS"
+            "description": "作答开始时间，不能早于问卷所有者最后一次编辑问卷的时间，格式为 年/月/日 时:分:秒"
           },
           {
             "name": "cst",
@@ -301,12 +300,22 @@
         },
         "responses": {
           "200": {
-            "description": "成功提交问卷",
+            "description": "HTTP 请求完成，正文携带业务回执",
             "content": {
               "text/plain": {
                 "schema": {
                   "type": "string",
-                  "example": "success"
+                  "description": "网页按 〒 分隔文本，首字段 10 为完成回执，7 和 22 进入验证分支"
+                },
+                "examples": {
+                  "completed": {
+                    "summary": "成功回执，省略查询参数",
+                    "value": "10〒/wjx/join/complete.aspx"
+                  },
+                  "intelligentVerification": {
+                    "summary": "实测智能验证回执，解压正文为 43 字节，末尾无换行",
+                    "value": "7〒需要安全校验，请重新提交！"
+                  }
                 }
               }
             }
@@ -315,7 +324,7 @@
             "description": "提交参数错误"
           },
           "403": {
-            "description": "触发风控或验证码校验"
+            "description": "HTTP 请求被拒绝"
           }
         }
       }
